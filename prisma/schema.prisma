@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id          String    @id @default(uuid())
+  name        String
+  email       String    @unique
+  password    String
+  role        String    @default("USER")
+  department  String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  tickets     Ticket[]  @relation("UserTickets")
+  assigned    Ticket[]  @relation("TechnicianTickets")
+  comments    Comment[]
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  tickets   Ticket[]
+}
+
+model Ticket {
+  id           String    @id @default(uuid())
+  title        String
+  description  String
+  priority     String    @default("MEDIA")
+  status       String    @default("ABIERTO")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  
+  userId       String
+  user         User      @relation("UserTickets", fields: [userId], references: [id])
+  
+  technicianId String?
+  technician   User?     @relation("TechnicianTickets", fields: [technicianId], references: [id])
+  
+  categoryId   String?
+  category     Category? @relation(fields: [categoryId], references: [id])
+  
+  comments     Comment[]
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  message   String
+  createdAt DateTime @default(now())
+  
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
